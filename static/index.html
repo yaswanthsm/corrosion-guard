@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Corrosion Detection and Monitoring System</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&family=Instrument+Sans:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--abyss:#04161d;--deep:#0a2a35;--kelp:#14424f;--foam:#dff3ef;--mist:#8fb7b8;--rust:#d4561c;--amber:#ffb000;--low:#4fd1b0;--high:#ff4d3d;--r:18px}
+*{box-sizing:border-box;margin:0}
+body{background:radial-gradient(1200px 700px at 80% -10%,#0f4a5a 0%,transparent 60%),var(--abyss);color:var(--foam);font:400 16px/1.55 "Instrument Sans",system-ui,sans-serif;min-height:100vh;overflow-x:hidden}
+#sea{position:fixed;inset:0;z-index:0;pointer-events:none}
+main,header{position:relative;z-index:1;max-width:1180px;margin:0 auto;padding:0 24px}
+h1,h2,h3{font-family:"Bricolage Grotesque",sans-serif;line-height:1.02;letter-spacing:-.02em}
+header{display:flex;justify-content:space-between;align-items:center;padding-top:22px;padding-bottom:22px}
+.brand{font:800 18px "Bricolage Grotesque";display:flex;gap:10px;align-items:center}
+.brand i{width:26px;height:26px;border-radius:50% 50% 50% 8px;background:conic-gradient(var(--amber),var(--rust),var(--amber));display:block}
+.pill{font-size:13px;color:var(--mist);border:1px solid #ffffff22;border-radius:99px;padding:5px 12px}
+.hero{display:grid;grid-template-columns:1.05fr .95fr;gap:48px;align-items:center;padding:36px 0 56px}
+.hero h1{font-size:clamp(40px,6vw,76px);font-weight:800}
+.hero p{color:var(--mist);max-width:46ch;margin-top:20px;font-size:18px}
+.opts{display:flex;gap:12px;flex-wrap:wrap;margin-top:28px;align-items:center}
+.opts label{font-size:13px;color:var(--mist);display:flex;flex-direction:column;gap:4px}
+input[type=text],select{background:#ffffff0d;border:1px solid #ffffff2a;color:var(--foam);padding:9px 12px;border-radius:10px;font:inherit;min-width:160px}
+select option{color:#000}
+button{font:600 15px "Instrument Sans";cursor:pointer;border-radius:12px;padding:10px 16px;border:1px solid #ffffff33;background:#ffffff0d;color:var(--foam);transition:.2s}
+button:hover{background:#ffffff1c}
+button:focus-visible,input:focus-visible,select:focus-visible,#drop:focus-visible{outline:3px solid var(--amber);outline-offset:3px}
+.drop{position:relative;aspect-ratio:1/1;max-width:440px;margin-left:auto;width:100%;display:grid;place-items:center;border-radius:50%;cursor:pointer;text-align:center}
+.drop .ring{position:absolute;inset:0;border-radius:50%;border:2px solid #ffb00066;animation:ping 3.6s infinite ease-out}
+.drop .ring:nth-child(2){animation-delay:1.2s}.drop .ring:nth-child(3){animation-delay:2.4s}
+@keyframes ping{from{transform:scale(.35);opacity:1}to{transform:scale(1.02);opacity:0}}
+.drop .core{width:62%;aspect-ratio:1;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 35% 30%,#1d6a7c,#0a2a35 70%);box-shadow:0 0 0 1px #ffffff22,0 30px 80px #000a,inset 0 0 40px #0008;padding:14px;transition:.3s}
+.drop:hover .core,.drop.over .core{transform:scale(1.06);box-shadow:0 0 0 1px var(--amber),0 0 90px #ffb00055}
+.core b{font:800 22px "Bricolage Grotesque";display:block}.core span{font-size:14px;color:var(--mist)}
+.work{display:none;padding-bottom:40px}.work.on{display:block}
+.grid{display:grid;grid-template-columns:1.5fr 1fr;gap:22px}
+.card{background:linear-gradient(160deg,#ffffff12,#ffffff05);border:1px solid #ffffff1f;border-radius:var(--r);padding:22px;backdrop-filter:blur(10px)}
+.card h2{font-size:20px;margin-bottom:14px}
+.scan{position:relative;border-radius:12px;overflow:hidden;background:#000}
+.scan img{display:block;width:100%;max-height:560px;object-fit:contain}
+.scan.busy::after{content:"";position:absolute;left:0;right:0;height:90px;top:-90px;background:linear-gradient(transparent,#ffb00099 85%,#fff);animation:sweep 1.5s linear infinite;box-shadow:0 8px 30px #ffb000}
+@keyframes sweep{to{top:100%}}
+.gauge{display:grid;place-items:center;position:relative;margin:4px 0 12px}
+.gauge svg{width:210px;height:210px;transform:rotate(-90deg)}
+.gauge circle{fill:none;stroke-width:14;stroke-linecap:round}
+#arc{stroke:var(--amber);stroke-dasharray:440;stroke-dashoffset:440;transition:stroke-dashoffset 1.6s cubic-bezier(.2,.8,.2,1),stroke .4s}
+.gauge div{position:absolute;text-align:center}.gauge b{font:800 52px "Bricolage Grotesque";display:block;line-height:1}.gauge small{color:var(--mist)}
+.risk{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.risk span{padding:9px 0;text-align:center;border-radius:10px;background:#ffffff0d;color:var(--mist);font-weight:600;transition:.4s}
+.risk .a-Low{background:var(--low);color:#022;box-shadow:0 0 30px var(--low)}.risk .a-Medium{background:var(--amber);color:#210;box-shadow:0 0 30px var(--amber)}.risk .a-High{background:var(--high);color:#fff;box-shadow:0 0 36px var(--high);animation:pulse 1s infinite alternate}
+@keyframes pulse{to{transform:scale(1.05)}}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px;font-size:14px;color:var(--mist)}.stats b{display:block;color:var(--foam);font-size:20px;font-family:"Bricolage Grotesque"}
+.advice{margin-top:16px;padding:14px;border-left:4px solid var(--amber);background:#ffb00014;border-radius:0 10px 10px 0}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:22px;margin-top:22px}
+table{width:100%;border-collapse:collapse;font-size:15px}th,td{padding:8px 6px;text-align:left;border-bottom:1px solid #ffffff1a}th{color:var(--mist);font-weight:600}
+.tag{padding:2px 10px;border-radius:99px;font-size:13px;font-weight:600}.tag.Low{background:#4fd1b033;color:var(--low)}.tag.Medium{background:#ffb00033;color:var(--amber)}.tag.High{background:#ff4d3d33;color:var(--high)}
+svg.chart{width:100%;height:auto}.chart text{fill:var(--mist);font-size:11px}
+.path{stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset 1.6s ease}.path.go{stroke-dashoffset:0}
+.cmp{position:relative;border-radius:12px;overflow:hidden;background:#000;user-select:none}.cmp img{display:block;width:100%}
+.cmp .top{position:absolute;inset:0;clip-path:inset(0 50% 0 0)}.cmp .top img{height:100%;object-fit:cover}
+.cmp .bar{position:absolute;top:0;bottom:0;left:50%;width:3px;background:var(--amber);box-shadow:0 0 14px var(--amber)}
+.cmp input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:ew-resize}
+.muted{color:var(--mist);font-size:14px}.err{background:#ff4d3d22;border:1px solid var(--high);border-radius:12px;padding:12px;margin-top:14px;display:none}
+.flow{display:flex;gap:8px;flex-wrap:wrap;margin:44px 0 60px;color:var(--mist);font-size:14px}.flow span{padding:8px 14px;border:1px solid #ffffff22;border-radius:99px}
+@media(max-width:860px){.hero,.grid,.row{grid-template-columns:1fr}.drop{margin:0 auto;max-width:340px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="sea" aria-hidden="true"></canvas>
+<header><div class="brand"><i></i>Corrosion Monitor</div><span class="pill" id="status">YOLO11n + U-Net</span></header>
+<main>
+<section class="hero">
+  <div>
+    <h1>Find the rust before it eats the hull.</h1>
+    <p>Upload an inspection photo. The system outlines corrosion, measures how much of the surface it covers, rates the risk and forecasts where it is heading.</p>
+    <div class="opts">
+      <label>Asset name<input id="asset" type="text" value="Hull section A"></label>
+      <label>Coverage measured by<select id="source"><option value="auto">Auto (U-Net mask)</option><option value="boxes">YOLO11n boxes</option></select></label>
+    </div>
+    <div class="opts"><button id="sample">Load sample history</button><button id="clear">Clear history</button></div>
+  </div>
+  <div id="drop" class="drop" tabindex="0" role="button" aria-label="Upload inspection image">
+    <div class="ring"></div><div class="ring"></div><div class="ring"></div>
+    <div class="core"><div><b>Drop an inspection image</b><span>or click to browse (JPG, PNG)</span></div></div>
+    <input id="file" type="file" accept="image/jpeg,image/png" hidden>
+  </div>
+</section>
+
+<section class="work" id="work">
+  <div class="grid">
+    <div class="card"><h2>Detected corrosion regions</h2><div class="scan" id="scan"><img id="shot" alt="Inspection image with corrosion regions outlined"></div><p class="muted" id="boxes"></p><div class="err" id="err"></div></div>
+    <div class="card">
+      <h2>Coverage and risk</h2>
+      <div class="gauge"><svg viewBox="0 0 160 160"><circle cx="80" cy="80" r="70" stroke="#ffffff18"/><circle id="arc" cx="80" cy="80" r="70"/></svg><div><b id="pct">0%</b><small>surface covered</small></div></div>
+      <div class="risk" id="risk"><span>Low</span><span>Medium</span><span>High</span></div>
+      <div class="stats"><div><b id="growth">n/a</b>growth per inspection</div><div><b id="eta">n/a</b>inspections until High</div></div>
+      <div class="advice" id="advice"></div>
+    </div>
+  </div>
+  <div class="row">
+    <div class="card"><h2>Future corrosion trend</h2><div id="trend"></div><p class="muted" id="fnote"></p></div>
+    <div class="card"><h2>Previous vs current</h2><div id="cmpWrap"></div></div>
+  </div>
+  <div class="card" style="margin-top:22px"><h2>Inspection history</h2><div id="hist"></div></div>
+</section>
+<div class="flow"><span>Inspection image</span><span>OpenCV preprocessing</span><span>YOLO11n detection</span><span>U-Net mask</span><span>Coverage and risk</span><span>Linear regression forecast</span><span>Maintenance advice</span></div>
+</main>
+<script>
+const $=s=>document.querySelector(s),asset=()=>$("#asset").value.trim()||"Hull section A";
+let T={low:12,high:30};
+// drifting bubbles
+(()=>{const c=$("#sea"),x=c.getContext("2d");let b=[];const R=()=>{c.width=innerWidth;c.height=innerHeight;b=Array.from({length:Math.min(60,innerWidth/18)},()=>({x:Math.random()*c.width,y:Math.random()*c.height,r:1+Math.random()*4,v:.2+Math.random()*.6}))};R();addEventListener("resize",R);
+if(matchMedia("(prefers-reduced-motion:reduce)").matches)return;
+(function f(){x.clearRect(0,0,c.width,c.height);for(const o of b){o.y-=o.v;o.x+=Math.sin(o.y/40)*.3;if(o.y<-10){o.y=c.height+10;o.x=Math.random()*c.width}x.beginPath();x.arc(o.x,o.y,o.r,0,6.3);x.strokeStyle="rgba(180,240,235,.25)";x.stroke()}requestAnimationFrame(f)})()})();
+const drop=$("#drop"),file=$("#file");
+drop.onclick=()=>file.click();drop.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();file.click()}};
+["dragover","dragenter"].forEach(t=>drop.addEventListener(t,e=>{e.preventDefault();drop.classList.add("over")}));
+["dragleave","drop"].forEach(t=>drop.addEventListener(t,e=>{e.preventDefault();drop.classList.remove("over")}));
+drop.addEventListener("drop",e=>e.dataTransfer.files[0]&&run(e.dataTransfer.files[0]));file.onchange=()=>file.files[0]&&run(file.files[0]);
+const err=m=>{const e=$("#err");e.style.display=m?"block":"none";e.textContent=m||""};
+function count(el,to,ms=1400){const t0=performance.now();(function s(t){const k=Math.min(1,(t-t0)/ms);el.textContent=(to*(1-Math.pow(1-k,3))).toFixed(1)+"%";if(k<1)requestAnimationFrame(s)})(t0)}
+async function run(f){
+  err();$("#work").classList.add("on");$("#shot").src=URL.createObjectURL(f);$("#scan").classList.add("busy");$("#work").scrollIntoView({behavior:"smooth"});
+  const fd=new FormData();fd.append("image",f);fd.append("asset",asset());fd.append("source",$("#source").value);
+  try{const r=await fetch("/api/analyze",{method:"POST",body:fd}),d=await r.json();$("#scan").classList.remove("busy");
+    if(!r.ok){err((d.error||"Analysis failed.")+" "+(d.notes||[]).join(" "));return}
+    $("#shot").src=d.image;show(d);state(d,d.previous)}catch(e){$("#scan").classList.remove("busy");err("Could not reach the server. Is app.py running?")}}
+function show(d){
+  const col={Low:"var(--low)",Medium:"var(--amber)",High:"var(--high)"}[d.risk];
+  $("#arc").style.stroke=col;$("#arc").style.strokeDashoffset=440*(1-Math.min(d.coverage,100)/100);count($("#pct"),d.coverage);
+  document.querySelectorAll("#risk span").forEach(s=>s.className=s.textContent===d.risk?"a-"+d.risk:"");
+  $("#advice").textContent=d.advice;
+  $("#boxes").textContent=`${d.boxes.length} region${d.boxes.length===1?"":"s"} boxed by YOLO11n`+(d.cov_box!=null?` (box area ${d.cov_box}%)`:"")+(d.cov_seg!=null?`, U-Net mask ${d.cov_seg}%`:"")+`. Risk uses the ${d.source==="unet"?"U-Net mask":"YOLO box area"}.`;
+  if(d.notes&&d.notes.length)err(d.notes.join(" "))}
+function state(d,prev){
+  T=d.thresholds;const h=d.history,f=d.forecast;
+  $("#growth").textContent=f.ready?(f.slope>0?"+":"")+f.slope+"%":"needs 3+";
+  $("#eta").textContent=f.ready?(f.to_high==null?"not rising":f.to_high.toFixed(1)):"needs 3+";
+  $("#hist").innerHTML=h.length?`<table><tr><th>Inspection</th><th>Coverage</th><th>Risk</th><th>Regions</th><th>Source</th></tr>`+h.map((r,i)=>`<tr><td>${i+1}</td><td>${r.coverage}%</td><td><span class="tag ${r.risk}">${r.risk}</span></td><td>${r.sample?"-":r.n}</td><td>${r.sample?"sample data":r.src}</td></tr>`).join("")+`</table>`:`<p class="muted">No inspections yet. Upload an image to start.</p>`;
+  chart(h,f);
+  const cur=[...h].reverse().find(r=>r.img),pv=prev||[...h].reverse().filter(r=>r.img)[1];
+  $("#cmpWrap").innerHTML=cur&&pv?`<div class="cmp" id="cmp"><img src="${cur.img}" alt="Current inspection"><div class="top"><img src="${pv.img||pv.image}" alt="Previous inspection"></div><div class="bar"></div><input type="range" min="0" max="100" value="50" aria-label="Compare previous and current"></div><p class="muted">Left: previous (${pv.coverage}%). Right: current (${cur.coverage}%). Change: ${(cur.coverage-pv.coverage>0?"+":"")+(cur.coverage-pv.coverage).toFixed(1)} points.</p>`:`<p class="muted">Upload two or more images for the same asset to compare them here.</p>`;
+  const c=$("#cmp");if(c){const i=c.querySelector("input");i.oninput=()=>{c.querySelector(".top").style.clipPath=`inset(0 ${100-i.value}% 0 0)`;c.querySelector(".bar").style.left=i.value+"%"}}}
+function chart(h,f){
+  if(!h.length){$("#trend").innerHTML="";$("#fnote").textContent="";return}
+  const n=h.length,tot=n+(f.ready?3:0),W=640,H=270,p=36,mx=Math.max(T.high+10,...h.map(r=>r.coverage),...(f.ready?f.predicted.map(q=>q.coverage):[0])),X=i=>p+(i-1)*(W-2*p)/Math.max(1,tot-1),Y=v=>H-p-v/mx*(H-2*p);
+  const m=h.map((r,i)=>[X(i+1),Y(r.coverage)]),line=a=>a.map((q,i)=>(i?"L":"M")+q[0].toFixed(1)+" "+q[1].toFixed(1)).join(" ");
+  let s=`<svg class="chart" viewBox="0 0 ${W} ${H}"><line x1="${p}" x2="${W-p}" y1="${Y(T.high)}" y2="${Y(T.high)}" stroke="#ff4d3d" stroke-dasharray="5 5"/><text x="${W-p}" y="${Y(T.high)-6}" text-anchor="end">High risk at ${T.high}%</text><line x1="${p}" x2="${p}" y1="${p-10}" y2="${H-p}" stroke="#ffffff33"/><line x1="${p}" x2="${W-p}" y1="${H-p}" y2="${H-p}" stroke="#ffffff33"/>`;
+  if(m.length>1)s+=`<path class="path" pathLength="1" d="${line(m)}" fill="none" stroke="#4fd1b0" stroke-width="3"/>`;
+  if(f.ready){const q=[m[n-1],...f.predicted.map((r,i)=>[X(n+1+i),Y(r.coverage)])];s+=`<path class="path" pathLength="1" d="${line(q)}" fill="none" stroke="#ffb000" stroke-width="3" stroke-dasharray=".04 .03" style="transition-delay:1.4s"/>`;f.predicted.forEach((r,i)=>s+=`<circle cx="${X(n+1+i)}" cy="${Y(r.coverage)}" r="4" fill="#ffb000"/><text x="${X(n+1+i)}" y="${Y(r.coverage)-10}" text-anchor="middle">${r.coverage}%</text>`)}
+  m.forEach((q,i)=>s+=`<circle cx="${q[0]}" cy="${q[1]}" r="4.5" fill="#4fd1b0"/><text x="${q[0]}" y="${H-p+16}" text-anchor="middle">${i+1}</text>`);
+  $("#trend").innerHTML=s+`</svg>`;requestAnimationFrame(()=>requestAnimationFrame(()=>document.querySelectorAll(".path").forEach(e=>e.classList.add("go"))));
+  $("#fnote").textContent=f.ready?`Linear regression over ${n} inspections (R² ${f.r2}). Green is measured, amber is predicted for the next 3 inspections.`:`Forecast needs at least 3 inspections for this asset. ${f.needed} more to go.`}
+async function load(){const d=await (await fetch("/api/state?asset="+encodeURIComponent(asset()))).json();if(d.history.length){$("#work").classList.add("on");state(d)}}
+$("#sample").onclick=async()=>{const d=await (await fetch("/api/sample",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({asset:asset()})})).json();$("#work").classList.add("on");state(d)};
+$("#clear").onclick=async()=>{const d=await (await fetch("/api/history?asset="+encodeURIComponent(asset()),{method:"DELETE"})).json();state(d)};
+$("#asset").onchange=load;load();
+</script>
+</body>
+</html>

@@ -1,0 +1,6 @@
+flask>=3.0
+ultralytics>=8.3
+torch>=2.2
+opencv-python>=4.9
+numpy
+scikit-learn
